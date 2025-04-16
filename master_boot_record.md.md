@@ -8,7 +8,7 @@ The master boot record sets the stack to begin at 0000:7C00. It then copies itse
 
 It then scans the four partition table entries. These are [documented elsewhere](https://en.wikipedia.org/wiki/Master_boot_record). The boot record code uses only the first four bytes of each entry.
 
-The first byte is the boot flag. This must be 0x00 or 0x80, and at most one boot flag may be 0x80; this marks the entry that will be booted. If no table entry is marked bootable, the boot code issues INT 0x18; the source code says this goes to "ROM BASIC", but most PCs do not have ROM BASIC and this instruction does a full reset.
+The first byte is the boot flag. This must be 0x00 or 0x80, and at most one boot flag may be 0x80; this marks the entry that will be booted. If no table entry is marked bootable, the boot code issues INT 0x18; the source code says this goes to "ROM BASIC", but most PCs do not have ROM BASIC and the effect of INT 0x18 is undefined.
 
 The next three bytes give the CHS coordinates of the system boot record. No attempt is made to use the LBA coordinates.
 
