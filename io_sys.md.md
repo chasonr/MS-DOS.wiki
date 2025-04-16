@@ -21,4 +21,20 @@ The calculation to determine whether the volume is FAT12 or FAT16 assumes 512 by
 
 ## MSBIO.COM
 
+MSBIO.COM is built from these sources in v4.0/src/BOOT:
+
+* MSBIO1.ASM
+* MSCON.ASM
+* MSAUX.ASM
+* MSLPT.ASM
+* MSCLOCK.ASM
+* MSDISK.ASM
+* MSBIO2.ASM
+* MSHARD.ASM
+* MSINIT.ASM
+* SYSINIT1.ASM
+* SYSCONF.ASM
+* SYSINIT2.ASM
+* SYSIMES.ASM
+
 TBD
