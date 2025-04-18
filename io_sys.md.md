@@ -37,4 +37,45 @@ MSBIO.BIN is built from these sources in v4.0/src/BOOT:
 * SYSINIT2.ASM
 * SYSIMES.ASM
 
-TBD
+MSBIO.BIN initializes hardware, establishes handlers for some interrupt vectors, establishes a core set of device drivers, interprets [CONFIG.SYS](config_sys.md) and then loads [MSDOS.SYS](msdos_sys.md).
+
+The drivers and interrupt vectors handled in MSBIO.BIN are listed below.
+
+### Vector 0x13
+
+Vector 0x13 has two chained interrupt handlers.
+
+The first is INT13, defined in MS96TPI.INC. This one calls the next handler and then sets a flag in MSBIO.BIN data structures if a disk change has been indicated.
+
+The second is BLOCK13, defined in MSDISK.ASM. This one recovers from errors caused by a DMA transfer crossing a 64K boundary, provides more tracking of disk changes and patches around a bug in the BIOS for the PS/2 Model 30.
+
+### Vector 0x19
+
+The handler is INT19, defined in MSBIO2.ASM. According to comments preceding the handler, the BIOS does not reset the interrupt vectors when vector 0x19 is called. The handler resets the vectors and then chains to the BIOS.
+
+### Vector 0x1B
+
+The handler is CBREAK, defined in MSCON.ASM. This is called from the BIOS when the user presses CTRL-C. The handler sets a flag (ALTAH set to 3) and returns.
+
+### Vector 0x29
+
+The handler is OUTCHR, defined in MSBIO1.ASM. This passes a character meant for standard output to the BIOS. It is meant to be overridden to redirect standard output.
+
+### Vector 0x2F
+
+This is the "multiplex interrupt", meant for various drivers to provide their interfaces. MSBIO.BIN provides two such interfaces.
+
+If AH == 0x13, this allows a caller to replace the underlying INT 0x13 handler, initially pointing to the BIOS.  The variable ORIG13 is exchanged with DS:DX, and the variable OLD13 is exchanged with ES:BX. ORIG13 is the handler that the INT 0x13 wrappers call, and OLD13 is the handler restored on INT 0x19.
+
+If AH == 0x08, then the following services are available:
+
+* AL == 0: This is an installation check. AL is set to 0xFF.
+* AL == 1: DS:SI points to a Block Directory Structure, which is added to the end of the list to define a new block device.
+* AL == 3: Return the pointer to the first Block Directory Structure in DS:SI.
+
+AL == 2 is meant to provide an alternate interface to the DSK$ driver. This doesn't work as expected: it returns with a RETF instruction instead of the correct IRET.
+
+### Vectors 0x02, 0x08, 0x09, 0x0B, 0x0C, 0x0D, 0x0E, 0x70, 0x72, 0x73, 0x74, 0x76 and 0x77
+These are hardware interrupts, defined by a macro in STKINIT.INC. These switch to a dedicated stack and chain to the BIOS.
+
+0x02 is the non-maskable interrupt. This one also works around a hardware bug in some early PCs.
