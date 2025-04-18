@@ -73,7 +73,15 @@ If AH == 0x08, then the following services are available:
 * AL == 1: DS:SI points to a Block Directory Structure, which is added to the end of the list to define a new block device.
 * AL == 3: Return the pointer to the first Block Directory Structure in DS:SI.
 
-AL == 2 is meant to provide an alternate interface to the DSK$ driver. This doesn't work as expected: it returns with a RETF instruction instead of the correct IRET.
+AL == 2 is meant to provide an alternate interface to the DSK$ driver. This doesn't work as expected: it returns with a RETF instruction instead of the correct IRET. This interface can be called safely at least on DOS 3.21 through 6.22 with these instructions:
+
+`mov bx,offset buf`  
+`mov es,seg buf`  
+`mov cx,sp`  
+`int 2Fh`  
+`mov sp,cx`  
+
+This interface locks up on DOS 2.11. It is not implemented on DOS 3.0, DOS 3.1 or FreeDOS, but saving the stack pointer as shown above keeps the system running.
 
 ### Vectors 0x02, 0x08, 0x09, 0x0B, 0x0C, 0x0D, 0x0E, 0x70, 0x72, 0x73, 0x74, 0x76 and 0x77
 These are hardware interrupts, defined by a macro in STKINIT.INC. These switch to a dedicated stack and chain to the BIOS.
